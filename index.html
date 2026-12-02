@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="../public/assets/logo-paroquia.png">
+<title>Painel | Jornal Paroquial</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginView" class="login-shell">
+  <div class="login-card">
+    <img src="../public/assets/logo preta.png" alt="Logo da paróquia" style="display:block;height:96px;width:auto;margin:0 auto 14px">
+    <p class="eyebrow">ÁREA RESTRITA</p>
+    <h1>Painel <i>paroquial</i></h1>
+    <p class="muted">Entre com sua conta de administrador para gerenciar o jornal.</p>
+    <form id="loginForm">
+      <label>E-mail<input id="email" type="email" required autocomplete="username" placeholder="seuemail@exemplo.com"></label>
+      <label>Senha<input id="password" type="password" required autocomplete="current-password" placeholder="Sua senha"></label>
+      <button class="primary" type="submit">ENTRAR NO PAINEL →</button>
+      <p id="loginMsg" class="message"></p>
+    </form>
+    <a class="back-link" href="../public/index.html">← Voltar ao jornal público</a>
+  </div>
+</div>
+
+<!-- PAINEL -->
+<div id="appView" class="app-shell" hidden>
+  <aside class="sidebar">
+    <div class="side-brand">
+      <img src="../public/assets/logo-paroquia.png" alt="Logo da paróquia" style="height:44px;width:auto;flex:none;display:block">
+      <div><small>JORNAL</small><b>PAROQUIAL</b></div>
+    </div>
+    <div class="side-label">GERENCIAMENTO</div>
+    <button class="side-link selected" data-tab="posts">▤ <span>Publicações</span></button>
+    <button class="side-link" data-tab="settings">⚙ <span>Informações do site</span></button>
+    <button class="side-link" data-tab="users">♙ <span>Administradores</span></button>
+    <button class="side-link" data-tab="theme">◐ <span>Personalização do site</span></button>
+    <button class="side-link" data-tab="cantina">◈ <span>Cantina</span></button>
+    <button class="side-link" data-tab="festa">◇ <span>Cardápio festas</span></button>
+    <div class="side-bottom">
+      <a href="../public/index.html" target="_blank">↗ Ver jornal público</a>
+      <button id="logoutBtn">Sair da conta ↗</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="dash-header">
+      <div><p class="eyebrow">CENTRAL DE COMUNICAÇÃO</p><h1 id="pageTitle">Publicações</h1></div>
+      <div class="user-pill"><span class="user-dot"></span><span id="userEmail">Administrador</span></div>
+    </header>
+
+    <!-- ABA: PUBLICAÇÕES -->
+    <section id="postsTab" class="tab-content">
+      <div class="stats">
+        <div><small>PUBLICAÇÕES</small><b id="postTotal">—</b></div>
+        <div><small>PUBLICADAS</small><b id="postPublished">—</b></div>
+        <div><small>DESTAQUES</small><b id="postFeatured">—</b></div>
+      </div>
+      <div class="toolbar">
+        <div><h2>Comunicados do jornal</h2><p>Crie, edite e organize o conteúdo exibido no site público.</p></div>
+        <button class="primary" id="newPostBtn">＋ NOVA PUBLICAÇÃO</button>
+      </div>
+      <div id="postsList" class="posts-list"><p class="muted">Conecte o Supabase para carregar as publicações.</p></div>
+    </section>
+
+   <!-- ABA: INFORMAÇÕES DO SITE -->
+<section id="settingsTab" class="tab-content" hidden>
+  <div class="panel-card">
+    <h2>Contato e redes sociais</h2>
+    <p class="muted">Tudo aqui aparece no jornal público. Cada linha vira um botão.</p>
+    <form id="settingsForm" class="form-grid">
+
+      <div class="list-editor">
+        <h3>Fale com a paróquia</h3>
+        <p class="muted">Ex: WhatsApp da secretaria, Telefone, E-mail, Endereço. No campo da direita pode colocar o link, só o número do telefone ou um e-mail.</p>
+        <div id="contactRows"></div>
+        <button type="button" class="secondary" id="addContact">+ Adicionar contato</button>
+      </div>
+
+      <div class="list-editor">
+        <h3>Redes sociais</h3>
+        <p class="muted">Ex: Instagram da paróquia, Instagram do padre Frederico, Facebook, YouTube. Cole o link do perfil.</p>
+        <div id="socialRows"></div>
+        <button type="button" class="secondary" id="addSocial">+ Adicionar rede social</button>
+      </div>
+
+      <label class="full">Link do site Exame de Consciência<input id="sExame" placeholder="https://..."></label>
+      <label class="full">Horários das missas (um por linha)<textarea id="sSchedule" rows="5" placeholder="Domingos - 8h, 10h e 19h&#10;Quarta-feira - 19h"></textarea></label>
+      <div class="full">
+        <button class="primary" type="submit">SALVAR CONFIGURAÇÕES</button>
+        <span id="settingsMsg" class="message"></span>
+      </div>
+    </form>
+  </div>
+</section>
+
+    <!-- ABA: ADMINISTRADORES -->
+    <section id="usersTab" class="tab-content" hidden>
+      <div class="panel-card">
+        <h2>Administradores</h2>
+        <p class="muted">Crie contas para pessoas autorizadas a publicar e gerenciar o jornal.</p>
+        <form id="userForm" class="form-grid">
+          <label>Novo administrador, e-mail<input id="newUserEmail" type="email" required placeholder="nome@exemplo.com"></label>
+          <label>Senha inicial<input id="newUserPassword" type="password" required minlength="8" placeholder="Mínimo de 8 caracteres"></label>
+          <div class="full">
+            <button class="primary" type="submit">＋ CRIAR ADMINISTRADOR</button>
+            <span id="userMsg" class="message"></span>
+          </div>
+        </form>
+        <div class="security-note">Por segurança, a criação de usuários usa uma função protegida no servidor. Nunca compartilhe a chave secreta do Supabase no navegador.</div>
+      </div>
+    </section>
+        <!-- ABA: PERSONALIZAÇÃO DO SITE -->
+    <section id="themeTab" class="tab-content" hidden>
+      <div class="panel-card">
+        <h2>Cores do jornal</h2>
+        <p class="muted">Escolha as cores, confira a prévia e só depois aplique no site. Você pode guardar combinações com nome, como "Advento" ou "Tempo comum", e trocar quando quiser.</p>
+        <div class="theme-grid">
+          <div>
+            <div class="color-row"><input type="color" id="cInk" value="#14110e"><div><b>Parte escura</b><span>Cabeçalho, menu e rodapé. Também é a cor dos textos.</span></div></div>
+            <div class="color-row"><input type="color" id="cRed" value="#8e1428"><div><b>Faixa de destaque</b><span>A faixa vermelha, os botões principais e os títulos pequenos.</span></div></div>
+            <div class="color-row"><input type="color" id="cPaper" value="#f6f1e6"><div><b>Parte clara</b><span>Fundo da página, onde ficam os avisos.</span></div></div>
+            <p class="muted" style="margin:18px 0 8px">Sugestões para começar</p>
+            <div class="chips" id="presets"></div>
+            <p class="message" id="themeWarn" style="margin-top:14px"></p>
+          </div>
+          <div>
+            <p class="muted" style="margin:0 0 8px">Prévia (ainda não está no site)</p>
+            <div id="themePreview" class="tp">
+              <div class="tp-head"><img src="../public/assets/logo-paroquia.png" alt=""><b>Paróquia Nossa Senhora do Rosário de Fátima</b><small>Os avisos dados na missa, em um só lugar</small></div>
+              <div class="tp-nav"><span>Destaque</span><span>Avisos</span><span>Missas</span><i>Falar com a secretaria</i></div>
+              <div class="tp-strip"><b>EM DESTAQUE</b><span>Inscrições para a catequese</span></div>
+              <div class="tp-body">
+                <h4>Avisos da comunidade</h4>
+                <div class="tp-card"><u>AVISOS</u><b>Título de um aviso</b><p>Texto do aviso, como vai aparecer para quem lê o jornal.</p><i>Ler aviso completo</i></div>
+                <div class="tp-btn">Instagram da paróquia</div>
+              </div>
+              <div class="tp-foot">Paróquia Nossa Senhora do Rosário de Fátima e Santo Antônio de Lisboa</div>
+            </div>
+          </div>
+        </div>
+        <div class="theme-actions">
+          <button type="button" class="primary" id="applyTheme">APLICAR NO SITE</button>
+          <button type="button" class="secondary" id="resetTheme">Voltar às cores originais</button>
+          <span class="message" id="themeMsg"></span>
+        </div>
+        <div class="save-theme">
+          <input id="themeName" maxlength="40" placeholder="Nome da combinação (ex: Advento)">
+          <button type="button" class="secondary" id="saveTheme">Salvar com este nome</button>
+        </div>
+        <h3 class="sub">Combinações salvas</h3>
+        <div id="themeList"></div>
+      </div>
+    </section>
+
+       <!-- ABA: CANTINA -->
+    <section id="cantinaTab" class="tab-content" hidden>
+      <div class="toolbar">
+        <div><h2>Itens da cantina</h2><p>Tudo o que você cadastrar aparece na página Cantina do jornal.</p></div>
+        <button class="primary" id="newItemBtn" type="button">＋ NOVO ITEM</button>
+      </div>
+      <div class="chips" id="cantinaFilters" style="margin-bottom:18px">
+        <button type="button" class="chip on" data-cat="Todos">Todos</button>
+        <button type="button" class="chip" data-cat="Salgados">Salgados</button>
+        <button type="button" class="chip" data-cat="Refeições">Refeições</button>
+        <button type="button" class="chip" data-cat="Bebidas">Bebidas</button>
+      </div>
+      <div id="cantinaList" class="posts-list"><p class="muted">Carregando...</p></div>
+    </section>
+
+    <!-- ABA: CARDÁPIO FESTAS -->
+    <section id="festaTab" class="tab-content" hidden>
+      <div class="panel-card" style="margin-bottom:24px">
+        <h2>Página da festa</h2>
+        <p class="muted">Esta página não aparece no jornal. Só chega nela quem receber o link.</p>
+        <form id="festaTitleForm" class="form-grid">
+          <label class="full">Título da página<input id="festaTitle" maxlength="60" placeholder="Ex: Festa da Padroeira"></label>
+          <div class="full"><button class="primary" type="submit">SALVAR TÍTULO</button><span id="festaTitleMsg" class="message"></span></div>
+        </form>
+        <div class="form-grid" style="margin-top:8px">
+          <label class="full">Link da página<input id="festaLink" readonly></label>
+          <div class="full">
+            <button class="primary" type="button" id="copyFestaLink">COPIAR LINK</button>
+            <button class="secondary" type="button" id="openFesta">Abrir página</button>
+            <span id="festaLinkMsg" class="message"></span>
+          </div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div><h2>Itens da festa</h2><p>Alimentos, bebidas e brincadeiras que aparecem na página da festa.</p></div>
+        <button class="primary" id="newFestaBtn" type="button">＋ NOVO ITEM</button>
+      </div>
+      <div class="chips" id="festaFilters" style="margin-bottom:18px">
+        <button type="button" class="chip on" data-cat="Todos">Todos</button>
+        <button type="button" class="chip" data-cat="Alimentos">Alimentos</button>
+        <button type="button" class="chip" data-cat="Bebidas">Bebidas</button>
+        <button type="button" class="chip" data-cat="Brincadeiras">Brincadeiras</button>
+      </div>
+      <div id="festaList" class="posts-list"><p class="muted">Carregando...</p></div>
+    </section>
+
+  </main>
+   
+
+<!-- JANELA: NOVA / EDITAR PUBLICAÇÃO -->
+<div class="modal-backdrop" id="postModal" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <div><p class="eyebrow">EDITORIAL</p><h2 id="modalTitle">Nova publicação</h2></div>
+      <button class="close" id="closeModal">×</button>
+    </div>
+    <form id="postForm">
+      <input type="hidden" id="postId">
+      <label>Título<input id="postTitle" required maxlength="140" placeholder="Ex: Não haverá missa das 16h"></label>
+      <div class="form-grid">
+        <label>Categoria
+          <select id="postCategory"><option>Avisos</option><option>Eventos</option><option>Pastorais</option><option>Celebrações</option></select>
+        </label>
+        <label>Link externo (opcional)<input id="postUrl" type="url" placeholder="https://..."></label>
+      </div>
+      <label>Texto do comunicado<textarea id="postBody" rows="6" required placeholder="Escreva as informações que serão exibidas no jornal..."></textarea></label>
+      <label>Contato (opcional)<input id="postContact" maxlength="120" placeholder="Ex: Maria, (21) 99999-9999"><span class="hint">Nome e telefone de quem responde sobre este aviso. Se tiver um número, o site cria o botão de WhatsApp.</span></label>
+      <div id="imagePreview" class="image-preview"></div>
+      <label>Foto ou vídeo (opcional)<input id="postImage" type="file" accept="image/*,video/*"><span class="hint">Foto (JPG, PNG, WEBP) ou vídeo (MP4 é o melhor)</span></label>
+      <div class="check-row"><label><input id="postFeaturedCheck" type="checkbox"> Destacar no início (aparece lado a lado no topo)</label></div>
+      <div class="modal-actions">
+        <button type="button" class="secondary" id="cancelPost">Cancelar</button>
+        <button class="primary" type="submit" id="savePostBtn">SALVAR PUBLICAÇÃO</button>
+      </div>
+      <p id="postMsg" class="message"></p>
+    </form>
+  </div>
+</div>
+
+<!-- JANELA: ITEM DA CANTINA -->
+<div class="modal-backdrop" id="itemModal" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <div><p class="eyebrow">CANTINA</p><h2 id="itemModalTitle">Novo item</h2></div>
+      <button class="close" id="closeItem" type="button">×</button>
+    </div>
+    <form id="itemForm">
+      <input type="hidden" id="itemId">
+      <label>Nome do item<input id="itemName" required maxlength="80" placeholder="Ex: Coxinha"></label>
+      <div class="form-grid">
+        <label>Preço (R$)<input id="itemPrice" required inputmode="decimal" placeholder="Ex: 6,50"></label>
+        <label>Categoria
+          <select id="itemCategory"><option>Salgados</option><option>Refeições</option><option>Bebidas</option></select>
+        </label>
+      </div>
+      <label>Foto (opcional)<input id="itemImage" type="file" accept="image/*"><span class="hint">No celular, você escolhe da galeria, dos arquivos ou tira a foto na hora.</span></label>
+      <div id="itemPreview" class="image-preview"></div>
+      <div class="modal-actions">
+        <button type="button" class="secondary" id="cancelItem">Cancelar</button>
+        <button class="primary" type="submit" id="saveItemBtn">SALVAR ITEM</button>
+      </div>
+      <p id="itemMsg" class="message"></p>
+    </form>
+  </div>
+</div>
+
+<!-- JANELA: ITEM DA FESTA -->
+<div class="modal-backdrop" id="festaModal" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <div><p class="eyebrow">CARDÁPIO FESTAS</p><h2 id="festaModalTitle">Novo item</h2></div>
+      <button class="close" id="closeFesta" type="button">×</button>
+    </div>
+    <form id="festaForm">
+      <input type="hidden" id="festaId">
+      <label>Nome<input id="festaName" required maxlength="80" placeholder="Ex: Pescaria, Cachorro-quente, Suco"></label>
+      <div class="form-grid">
+        <label>Categoria
+          <select id="festaCategory"><option>Alimentos</option><option>Bebidas</option><option>Brincadeiras</option></select>
+        </label>
+        <label>Preço em R$ (opcional)<input id="festaPrice" inputmode="decimal" placeholder="Ex: 6,50"></label>
+      </div>
+      <label>Observação (opcional)<input id="festaNote" maxlength="80" placeholder="Ex: 2 fichas, grátis, para crianças"></label>
+      <label>Foto (opcional)<input id="festaImage" type="file" accept="image/*"><span class="hint">No celular, você escolhe da galeria, dos arquivos ou tira a foto na hora.</span></label>
+      <div id="festaPreview" class="image-preview"></div>
+      <div class="modal-actions">
+        <button type="button" class="secondary" id="cancelFesta">Cancelar</button>
+        <button class="primary" type="submit" id="saveFestaBtn">SALVAR ITEM</button>
+      </div>
+      <p id="festaMsg" class="message"></p>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../public/config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
